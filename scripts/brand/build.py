@@ -1,5 +1,5 @@
 """
-Builds every logo, icon and favicon from one drawing of the mark and the site's display font.
+Builds every logo, icon and favicon from one drawing of the mark and the logo lettering (Big Shoulders Display).
 
     python3 -m venv /tmp/brand-venv && /tmp/brand-venv/bin/pip install fonttools
     /tmp/brand-venv/bin/python scripts/brand/build.py
@@ -16,6 +16,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -23,7 +24,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[2]
 BRAND = ROOT / "public" / "brand"
 PUBLIC = ROOT / "public"
-FONT = ROOT / "node_modules/@fontsource/josefin-sans/files/josefin-sans-latin-600-normal.woff"
+FONT = ROOT / "node_modules/@fontsource/big-shoulders-display/files/big-shoulders-display-latin-800-normal.woff"
 
 # Brand colours (src/styles/global.css).
 VIOLET = "#2e1a47"  # --color-surface-inverse / violet-900
@@ -94,24 +95,41 @@ def place(x: float, y: float, k: float, inner: str) -> str:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Lettering: Josefin Sans SemiBold (the site's display face), capitals, tracked out, converted to outlines.
+# Lettering: Big Shoulders Display ExtraBold, a condensed face drawn from 1920s Chicago lettering, chosen (Dec 2026)
+# for its weight and for being close to the original logo's sign-writing. Capitals, converted to outlines.
+# As in the original logo, ROSEVILLE and NEW CHURCH are set as a block: each line is sized so both are exactly the same
+# width (measured on the ink, not the advance widths), so ROSEVILLE comes out a little larger.
 # ---------------------------------------------------------------------------------------------------------------------
 font = TTFont(FONT)
 glyphs = font.getGlyphSet()
 cmap = font.getBestCmap()
 UPM = font["head"].unitsPerEm
 CAP = font["OS/2"].sCapHeight / UPM  # cap height per em
+TRACKING = 0.04  # em
+LINE_GAP = 0.24  # gap between the two lines, as a share of the second line's cap height
 
 
-def advance(text: str, size: float, tracking: float) -> float:
-    widths = [glyphs[cmap[ord(c)]].width / UPM * size for c in text]
-    return sum(widths) + tracking * size * (len(text) - 1)
+def ink(text: str, size: float, tracking: float = TRACKING) -> tuple[float, float]:
+    """Left and right edges of the inked letters when the line starts at x = 0."""
+    pen = BoundsPen(glyphs)
+    pos = 0.0
+    for c in text:
+        g = glyphs[cmap[ord(c)]]
+        g.draw(TransformPen(pen, (size / UPM, 0, 0, size / UPM, pos, 0)))
+        pos += g.width / UPM * size + tracking * size
+    xmin, _, xmax, _ = pen.bounds
+    return xmin, xmax
 
 
-def word(text: str, x: float, baseline: float, size: float, tracking: float, fill: str) -> str:
-    """One line of capitals as a single path, starting at x on the given baseline."""
+def size_for_width(text: str, width: float) -> float:
+    lo, hi = ink(text, 100)
+    return 100 * width / (hi - lo)
+
+
+def word(text: str, x: float, baseline: float, size: float, fill: str, tracking: float = TRACKING) -> str:
+    """One line of capitals as a single path, with its ink starting exactly at x."""
     pen = SVGPathPen(glyphs)
-    pos = x
+    pos = x - ink(text, size, tracking)[0]
     for c in text:
         g = glyphs[cmap[ord(c)]]
         # Font units are y-up; SVG is y-down.
@@ -120,60 +138,48 @@ def word(text: str, x: float, baseline: float, size: float, tracking: float, fil
     return f'<path d="{pen.getCommands()}" fill="{fill}"/>'
 
 
-def two_lines(size: float, tracking: float) -> tuple[float, float]:
-    """'ROSEVILLE' over 'NEW CHURCH' with the same letter spacing. Returns the width of each line.
-    (The original logo stretched both lines to one width; in a wide face like Josefin that leaves ROSEVILLE gappy.)"""
-    return advance("ROSEVILLE", size, tracking), advance("NEW CHURCH", size, tracking)
+def block(x: float, top: float, width: float, fill: str) -> tuple[str, float]:
+    """ROSEVILLE over NEW CHURCH, both `width` wide, cap tops from `top`. Returns the paths and the block's height."""
+    s1, s2 = size_for_width("ROSEVILLE", width), size_for_width("NEW CHURCH", width)
+    c1, c2 = CAP * s1, CAP * s2
+    base1 = top + c1
+    base2 = base1 + LINE_GAP * c2 + c2
+    return word("ROSEVILLE", x, base1, s1, fill) + word("NEW CHURCH", x, base2, s2, fill), base2 - top
+
+
+def block_height(width: float) -> float:
+    return block(0, 0, width, "#000")[1]
 
 
 def lockup_horizontal(style: str, text_fill: str) -> str:
-    k = 1.0
-    h = MARK_H * k
-    cap = 0.225 * h  # cap height of each line
-    size = cap / CAP
-    tracking = 0.14
-    gap_lines = 0.62 * cap
-    gap_mark = 0.26 * h
-    w1, width = two_lines(size, tracking)
-    x = MARK_W * k + gap_mark
-    # The two lines sit centred on the window (the mark's visual weight), not on the roof.
-    block = 2 * cap + gap_lines
-    top = (MARK_BOTTOM - MARK_TOP) * 0.60 - block / 2
-    base1, base2 = top + cap, top + 2 * cap + gap_lines
-    body = place(0, 0, k, mark(style)) + word("ROSEVILLE", x, base1, size, tracking, text_fill) + word("NEW CHURCH", x, base2, size, tracking, text_fill)
-    return svg(x + width + 1, h, body, aurora_def())
+    h = MARK_H
+    # The block is 62% of the mark's height, centred on it, a little below the middle where the window's weight is.
+    target = 0.62 * h
+    width = 100 * target / block_height(100)
+    gap_mark = 0.20 * h
+    x = MARK_W + gap_mark
+    top = 0.53 * h - target / 2
+    text, _ = block(x, top, width, text_fill)
+    return svg(x + width, h, place(0, 0, 1, mark(style)) + text, aurora_def())
 
 
 def lockup_oneline(style: str, text_fill: str) -> str:
-    k = 1.0
-    h = MARK_H * k
-    cap = 0.22 * h
+    h = MARK_H
+    cap = 0.27 * h
     size = cap / CAP
-    tracking = 0.12
-    gap_mark = 0.28 * h
-    x = MARK_W * k + gap_mark
+    gap_mark = 0.20 * h
+    x = MARK_W + gap_mark
     text = "ROSEVILLE NEW CHURCH"
-    width = advance(text, size, tracking)
-    baseline = h * 0.60 + cap / 2
-    body = place(0, 0, k, mark(style)) + word(text, x, baseline, size, tracking, text_fill)
-    return svg(x + width + 1, h, body, aurora_def())
+    lo, hi = ink(text, size)
+    baseline = 0.53 * h + cap / 2
+    return svg(x + hi - lo, h, place(0, 0, 1, mark(style)) + word(text, x, baseline, size, text_fill), aurora_def())
 
 
 def lockup_stacked(style: str, text_fill: str) -> str:
-    k = 1.0
-    cap = 0.16 * MARK_H
-    size = cap / CAP
-    tracking = 0.14
-    gap_lines = 0.62 * cap
-    gap_mark = 0.9 * cap
-    w1, width = two_lines(size, tracking)
-    total_w = max(width, MARK_W * k)
-    mx = (total_w - MARK_W * k) / 2
-    tx1, tx = (total_w - w1) / 2, (total_w - width) / 2
-    base1 = MARK_H * k + gap_mark + cap
-    base2 = base1 + gap_lines + cap
-    body = place(mx, 0, k, mark(style)) + word("ROSEVILLE", tx1, base1, size, tracking, text_fill) + word("NEW CHURCH", tx, base2, size, tracking, text_fill)
-    return svg(total_w, base2 + 1, body, aurora_def())
+    # The lettering is exactly as wide as the church, as in the original.
+    gap_mark = 0.11 * MARK_H
+    text, bh = block(0, MARK_H + gap_mark, MARK_W, text_fill)
+    return svg(MARK_W, MARK_H + gap_mark + bh, place(0, 0, 1, mark(style)) + text, aurora_def())
 
 
 # ---------------------------------------------------------------------------------------------------------------------
