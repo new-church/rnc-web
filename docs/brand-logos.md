@@ -23,7 +23,7 @@ Source: Claude Design build in [`logo-modernisation/`](../logo-modernisation/). 
 
 | File | Use |
 |------|-----|
-| [`favicon.svg`](../public/brand/favicon.svg) / `/favicon.svg` | Browser favicon |
-| `/favicon-32.png` | PNG fallback |
+| `/favicon.svg` | Browser favicon: the arch on a full-bleed dark square, so Google's circular crop looks right. (`public/brand/favicon.svg` is the full house logo.) |
+| `/favicon-32.png`, `/favicon-48.png`, `/favicon.ico` | PNG fallbacks (Google wants a multiple of 48px) |
 | `/apple-touch-icon.png` | iOS |
 | [`icon-192.png`](icon-192.png) / [`icon-512.png`](icon-512.png) | App icons |
