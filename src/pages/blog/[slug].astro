@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Badge from '../../components/Badge.astro';
 import ArticleCta from '../../components/ArticleCta.astro';
+import { articleLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -30,6 +31,15 @@ const relatedArticle = post.data.relatedArticle
   ? articles.find((a) => a.id === post.data.relatedArticle)
   : undefined;
 
+const postLd = articleLd({
+  title: post.data.title,
+  description: post.data.description,
+  path: `/blog/${post.id}`,
+  published: post.data.publishDate,
+  authorName: author?.data.name,
+  authorPath: author ? `/blog/authors/${author.id}` : undefined,
+});
+
 function formatDate(date: Date) {
   return date.toLocaleDateString('en-AU', {
     day: 'numeric',
@@ -44,6 +54,11 @@ function formatDate(date: Date) {
   title={post.data.title}
   description={post.data.description}
   currentPath="/blog"
+  ogType="article"
+  publishedTime={post.data.publishDate}
+  authorName={author?.data.name}
+  jsonLd={postLd}
+  breadcrumbs={[{ name: 'Blog', path: '/blog' }, { name: post.data.title, path: `/blog/${post.id}` }]}
 >
   <main class="container-prose px-6 md:px-8 pt-10 md:pt-14 pb-4">
     <p class="mb-4">

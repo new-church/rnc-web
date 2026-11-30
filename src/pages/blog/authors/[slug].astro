@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SoftPhoto from '../../../components/SoftPhoto.astro';
 import Badge from '../../../components/Badge.astro';
+import { ORG_ID } from '../../../lib/seo';
+
 
 export async function getStaticPaths() {
   const authors = await getCollection('authors');
@@ -21,6 +23,18 @@ const posts = (await getCollection('blog'))
   .filter((p) => !p.data.draft && p.data.author === author.id)
   .sort((a, b) => b.data.publishDate.valueOf() - a.data.publishDate.valueOf());
 
+const personLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: author.data.name,
+    jobTitle: author.data.role,
+    description: author.data.bio,
+    worksFor: { '@id': ORG_ID },
+  },
+};
+
 function formatDate(date: Date) {
   return date.toLocaleDateString('en-AU', {
     day: 'numeric',
@@ -35,6 +49,8 @@ function formatDate(date: Date) {
   title={author.data.name}
   description={author.data.bio}
   currentPath="/blog"
+  jsonLd={personLd}
+  breadcrumbs={[{ name: 'Blog', path: '/blog' }, { name: author.data.name, path: `/blog/authors/${author.id}` }]}
 >
   <main class="container-prose px-6 md:px-8 pt-10 md:pt-14 pb-4">
     <p class="mb-4">

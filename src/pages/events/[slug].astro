@@ -6,6 +6,7 @@ import Badge from '../../components/Badge.astro';
 import UpcomingDates from '../../components/UpcomingDates.astro';
 import PhotoGallery from '../../components/PhotoGallery.astro';
 import { getEvents, whenLabel, rangeLabel, finishedAt } from '../../lib/events';
+import { eventLd } from '../../lib/seo';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=3600');
@@ -45,9 +46,19 @@ if (info) {
 const title = info ? info.data.title : occurrence!.displayTitle;
 const description = info ? info.data.summary : occurrence!.description.slice(0, 160);
 const shareImage = (info ? info.data.shareImage ?? info.data.image : occurrence?.image) || undefined;
+// Event schema: the dates this page covers (a finished one-off is left out), or the single dated entry.
+const ldEvents = info ? (info.data.oneOff ? (finished ? [] : dates) : upcoming.slice(0, 6)) : occurrence ? [occurrence] : [];
+const eventsLd = ldEvents.map((e) => eventLd(e, { url: Astro.url.pathname, image: shareImage }));
 ---
 
-<BaseLayout title={title} description={description} currentPath="/events" image={shareImage}>
+<BaseLayout
+  title={title}
+  description={description}
+  currentPath="/events"
+  image={shareImage}
+  jsonLd={eventsLd}
+  breadcrumbs={[{ name: 'Events', path: '/events' }, { name: title, path: Astro.url.pathname }]}
+>
   <main class="container-prose px-6 md:px-8 pt-10 md:pt-14 pb-4">
     <p class="mb-4">
       <a

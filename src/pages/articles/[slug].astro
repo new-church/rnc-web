@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Button from '../../components/Button.astro';
 import Badge from '../../components/Badge.astro';
 import ArticleCta from '../../components/ArticleCta.astro';
+import { articleLd } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const articles = await getCollection('articles');
@@ -23,6 +24,14 @@ const source = article.data.sourceNewsletter
   ? newsletters.find((n) => n.id === article.data.sourceNewsletter)
   : undefined;
 
+const articleSchema = articleLd({
+  type: 'Article',
+  title: article.data.title,
+  description: article.data.description,
+  path: `/articles/${article.id}`,
+  published: article.data.date,
+});
+
 function formatDate(date: Date) {
   return date.toLocaleDateString('en-AU', {
     day: 'numeric',
@@ -37,6 +46,10 @@ function formatDate(date: Date) {
   title={article.data.title}
   description={article.data.description}
   currentPath="/articles"
+  ogType="article"
+  publishedTime={article.data.date}
+  jsonLd={articleSchema}
+  breadcrumbs={[{ name: 'Articles', path: '/articles' }, { name: article.data.title, path: `/articles/${article.id}` }]}
 >
   <main class="container-prose px-6 md:px-8 pt-10 md:pt-14 pb-4">
     <p class="mb-4">

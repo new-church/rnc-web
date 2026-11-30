@@ -4,6 +4,7 @@ import Button from '../components/Button.astro';
 import Card from '../components/Card.astro';
 import Badge from '../components/Badge.astro';
 import { getEvents, getInfos, whenLabel } from '../lib/events';
+import { siteGraph } from '../lib/seo';
 
 export const prerender = false;
 
@@ -27,6 +28,7 @@ Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-re
   title="Roseville New Church"
   description="A small, friendly Christian church on Shirley Road, Roseville. Sunday worship on the first and third Sundays at 10am, and everyone is welcome."
   currentPath="/"
+  jsonLd={siteGraph()}
 >
   <main>
     <!-- Hero: dawn band + people photo as one responsive composition -->

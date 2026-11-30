@@ -22,7 +22,7 @@ beforeEach(() => {
   logged = [];
   console.log = (...a: unknown[]) => void logged.push(a.join(" "));
 });
-const code = () => /Your code is (\d{6})/.exec(logged.join("\n"))?.[1];
+const code = () => /Your verification code is:\s+(\d{6})/.exec(logged.join("\n"))?.[1];
 const ok = (r: VerifyResult) => {
   assert.ok(r.ok);
   return r as Extract<VerifyResult, { ok: true }>;

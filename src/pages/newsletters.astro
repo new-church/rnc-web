@@ -3,11 +3,25 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import Badge from '../components/Badge.astro';
+import { ORG_ID } from '../lib/seo';
 
 const issues = (await getCollection('newsletters')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
+const issuesLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Roseville New Church newsletters',
+  publisher: { '@id': ORG_ID },
+  hasPart: issues.map((i) => ({
+    '@type': 'PublicationIssue',
+    name: i.data.title,
+    datePublished: i.data.date.toISOString().slice(0, 10),
+    url: i.data.pdfUrl,
+    isPartOf: { '@type': 'Periodical', name: 'Roseville New Church newsletter' },
+  })),
+};
 const allTags = [...new Set(issues.flatMap((i) => i.data.tags))].sort();
 
 const byYear = new Map<number, typeof issues>();
@@ -41,6 +55,8 @@ const articleById = new Map(articles.map((a) => [a.id, a]));
   title="Newsletters"
   description="Download past Roseville New Church newsletters — reflections, schedules, and Swedenborg Centre news."
   currentPath="/newsletters"
+  jsonLd={issuesLd}
+  breadcrumbs={[{ name: 'Newsletters', path: '/newsletters' }]}
 >
   <main class="container-site px-6 md:px-8 pt-10 md:pt-14 pb-4">
     <div class="max-w-[760px]">

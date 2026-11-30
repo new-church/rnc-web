@@ -19,7 +19,7 @@ beforeEach(() => {
   logged = [];
   console.log = (...a: unknown[]) => void logged.push(a.join(" "));
 });
-const codeFromLog = () => /Your code is (\d{6})/.exec(logged.join("\n"))?.[1];
+const codeFromLog = () => /Your verification code is:\s+(\d{6})/.exec(logged.join("\n"))?.[1];
 
 test("signup: the link reference works, a wrong secret does not, and 5 wrong secrets delete it", async () => {
   const kv = memoryKv();

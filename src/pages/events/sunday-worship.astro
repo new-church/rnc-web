@@ -5,12 +5,14 @@ import SoftPhoto from '../../components/SoftPhoto.astro';
 import Card from '../../components/Card.astro';
 import UpcomingDates from '../../components/UpcomingDates.astro';
 import { getEvents } from '../../lib/events';
+import { eventLd } from '../../lib/seo';
 
 export const prerender = false;
 
 // Dates come from the church calendar (matched by the event-info file sunday-worship.md).
 const services = (await getEvents().catch(() => [])).filter((e) => e.info?.id === 'sunday-worship');
 Astro.response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+const servicesLd = services.filter((e) => !e.cancelled).slice(0, 6).map((e) => eventLd(e, { url: '/events/sunday-worship' }));
 
 const testimonials = [
   {
@@ -55,6 +57,8 @@ const testimonials = [
   title="Sunday worship"
   description="Join us on Sunday at Roseville New Church — 1st and 3rd Sundays at 10am, with morning tea afterwards."
   currentPath="/events"
+  jsonLd={servicesLd}
+  breadcrumbs={[{ name: 'Events', path: '/events' }, { name: 'Sunday worship', path: '/events/sunday-worship' }]}
 >
   <main class="container-prose px-6 md:px-8 pt-10 md:pt-14 pb-4">
     <p class="mb-4">
