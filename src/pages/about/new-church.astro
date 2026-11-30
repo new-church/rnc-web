@@ -6,6 +6,8 @@ import NextPage from '../../components/NextPage.astro';
 
 // Written 2026-11-24; moved to /about/new-church and linked from the menu, home page and About pages 2026-11-27;
 // open to search engines and in the sitemap from 2026-11-27.
+// 2026-12-01: Julian's feedback (email 30 Nov) added: faith open to all and personal, God within us and partnership
+// with God, belief shown in a kind and orderly life; "in a sentence" became a short list.
 // Written for someone with no church background: who we are first, belief in one sentence, then "why new"
 // lightly, and the detail (Swedenborg's claims, Christian differences) further down for those who want it.
 const doors = [
@@ -33,6 +35,10 @@ const questions = [
   {
     q: 'What is life for?',
     a: 'We think it is about growing in love and being useful to other people. Happiness tends to turn up along the way, rather than as something we can chase directly.',
+  },
+  {
+    q: 'Can I really feel close to God?',
+    a: 'We believe so. God isn’t far away: God is everywhere, and also within you. You might notice it in a quiet moment, in a kindness given or received, or in a sense of being guided. We think of faith as a partnership: God gives the life and the love, and we choose what to do with them.',
   },
   {
     q: 'Why do bad things happen?',
@@ -82,7 +88,7 @@ const different = [
 
 <BaseLayout
   title="What is the New Church?"
-  description="A small, friendly Christian church in Roseville. Who we are, what we believe in a sentence, and why it's called the New Church."
+  description="A small, friendly Christian church in Roseville. Who we are, what we believe in brief, and why it's called the New Church."
   currentPath="/about/new-church"
 >
   <main class="container-prose px-6 md:px-8 pt-10 md:pt-14 pb-16">
@@ -95,20 +101,36 @@ const different = [
       <h1>What is the New Church?</h1>
 
       <p class="text-lg">
-        The New Church is a Christian church: we follow Jesus Christ and read the
-        Bible, and we try to live what we believe. People come to us for all
-        sorts of reasons: a quiet hour on a Sunday, a friendly chat after the service, or
-        a place to think about the bigger questions in life. Some grew up going
-        to church. Plenty didn’t.
+        The New Church is a Christian church: we follow Jesus Christ, read the
+        Bible, and try to live what we believe. We hold our beliefs sincerely,
+        but we don’t think ours is the only path to God. You don’t have to be
+        part of the New Church to be on the right path. What matters is living a
+        good life, full of love and care for other people, and that is what
+        brings all of us closer to God.
       </p>
 
-      <h2>What we believe, in a sentence</h2>
-      <p>
-        That Jesus Christ is the one God, and that God is love; that the Bible is
-        sacred, with more to say about everyday life than it might first appear;
-        and that faith is something you live, by turning away from what harms and
-        caring for the people around you.
-      </p>
+      <h2>What we believe, in brief</h2>
+      <ul class="m-0 pl-5 list-disc flex flex-col gap-3 marker:text-accent-primary">
+        <li>
+          <strong>God is love, and close at hand.</strong> God is everywhere, and
+          also within each of us, so we can feel God’s presence and live in
+          partnership with God.
+        </li>
+        <li>
+          <strong>Jesus Christ is the one God</strong>, the God we can see and
+          come to know.
+        </li>
+        <li>
+          <strong>The Bible is sacred</strong>, with more to say about everyday
+          life than it might first appear.
+        </li>
+        <li>
+          <strong>Belief has to show in how we live.</strong> What we understand
+          about God, the Bible and what is good matters only if it shapes our
+          lives. For us, goodness and truth come down to trying to be kind, and
+          keeping our lives in good order.
+        </li>
+      </ul>
 
       <h2>So why “new”?</h2>
       <p>
