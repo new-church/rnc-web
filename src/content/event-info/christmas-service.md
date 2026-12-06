@@ -8,6 +8,7 @@ image: /images/church/christmas-service.webp
 imageAlt: Children and adults lighting the Advent candles beside the Christmas tree and manger at the front of the church
 shareImage: /images/og/christmas-service.jpg
 imagePosition: center 65%
+gallery: [christmas-sanctuary-advent-2026]
 category: Worship
 where: In person
 oneOff: true
