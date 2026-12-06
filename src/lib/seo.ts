@@ -129,7 +129,16 @@ export function eventLd(e: SiteEvent, opts: { url?: string; image?: string } = {
     image: images,
     url: abs(opts.url ?? e.href),
     isAccessibleForFree: true,
-    organizer: { '@id': ORG_ID },
+    // Inline, not an @id reference: Google's Events check doesn't resolve references to the home page's graph.
+    organizer: { '@type': 'Organization', name: 'Roseville New Church', url: `${SITE}/` },
+    performer: { '@type': 'Organization', name: 'Roseville New Church' },
+    offers: {
+      '@type': 'Offer',
+      url: abs(opts.url ?? e.href),
+      price: '0',
+      priceCurrency: 'AUD',
+      availability: 'https://schema.org/InStock',
+    },
   };
 }
 
